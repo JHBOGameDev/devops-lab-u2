@@ -1,6 +1,8 @@
 # Laboratorio técnico U2 – CI con GitHub Actions y CD con Jenkins
 
 Fundamentos DevOps · Universidad de La Sabana · 2026
+
+
 Autor: José Haider Barreto (JHBOGameDev) · Repositorio: https://github.com/JHBOGameDev/devops-lab-u2  
 Caso de estudio: API de cotización de envíos de Mercado Envíos (ver Actividad 2, arquitectura de herramientas DevOps)
 
