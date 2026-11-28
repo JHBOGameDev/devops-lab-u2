@@ -6,6 +6,9 @@ describe('API basica', () => {
     const res = await request(app).get('/');
     expect(res.statusCode).toBe(200);
     expect(res.text).toContain('Hola DevOps');
+  test('no expone la cabecera X-Powered-By', async () => {
+    const res = await request(app).get('/');
+    expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
   test('GET /health responde estado ok', async () => {

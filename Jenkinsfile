@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         // Cambia TU_USUARIO por tu usuario de DockerHub
-        IMAGE_NAME  = 'TU_USUARIO/devops-lab-u2'
+        IMAGE_NAME  = 'TU_USUARIO/josebao'
         IMAGE_TAG   = "${env.BUILD_NUMBER}"
         // Credencial tipo "Username with password" creada en Jenkins
         REGISTRY_CREDENTIALS = 'dockerhub-credentials'
