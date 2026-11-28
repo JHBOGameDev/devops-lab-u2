@@ -74,8 +74,6 @@ Jenkins se ejecutó localmente en un contenedor Docker (puerto 8081), con el soc
 
 ## 6. Evidencias
 
-> Guarda las capturas en `docs/img/` con estos nombres y deja las rutas tal cual. El diagrama del diseño va como `00-arquitectura-diseno.png`.
-
 ### 6.1 Historial de ejecuciones de CI
 
 ![Historial de ejecuciones](docs/img/01-actions-historial.png)
