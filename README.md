@@ -1,8 +1,8 @@
 # Laboratorio técnico U2 – CI con GitHub Actions y CD con Jenkins
 
-Fundamentos DevOps · Universidad de La Sabana · 2026
-Autor: José Haider Barreto (JHBOGameDev) · Repositorio: https://github.com/JHBOGameDev/devops-lab-u2  
-Caso de estudio: API de cotización de envíos de Mercado Envíos (ver Actividad 2, arquitectura de herramientas DevOps)
+Fundamentos DevOps · Universidad de La Sabana · 2026  
+Autor: José Haider Barreto (JHBOGameDev)  
+Repositorio: https://github.com/JHBOGameDev/devops-lab-u2
 
 Aplicación web mínima (Node.js + Express) con dos pipelines:
 
@@ -35,6 +35,7 @@ flowchart LR
 | `Jenkinsfile` | Pipeline de CD (3 stages) |
 | `Dockerfile` | Empaquetado de la aplicación |
 | `sonar-project.properties` | Configuración de SonarQube Cloud |
+| `docs/img/` | Capturas de evidencia |
 
 ## 3. Pipeline CI (`ci.yml`)
 
@@ -70,11 +71,9 @@ Jenkins se ejecutó localmente en un contenedor Docker (puerto 8081), con el soc
 | Trivy | Seguridad | Detecta vulnerabilidades en dependencias y configuración |
 | Docker | Empaquetado | Imagen inmutable y reproducible entre ambientes |
 | Jenkins | CD | Orquestación administrable y extensible; permite definir el despliegue como código |
-| DockerHub | Registro | Registro público y simple; la guía del laboratorio pide DockerHub «o similar». Ya había sido evaluado como alternativa en el diseño |
+| DockerHub | Registro | Registro público y simple; la guía del laboratorio pide DockerHub «o similar» |
 
 ## 6. Evidencias
-
-> Guarda las capturas en `docs/img/` con estos nombres y deja las rutas tal cual. El diagrama del diseño va como `00-arquitectura-diseno.png`.
 
 ### 6.1 Historial de ejecuciones de CI
 
@@ -157,44 +156,7 @@ docker build -t devops-lab-u2 .
 docker run -p 8080:8080 devops-lab-u2
 ```
 
-## 9. Cambios frente al diseño de arquitectura
-
-El diseño proviene de la **Actividad 2 (Arquitectura de herramientas DevOps)**, elaborada por el grupo (Natalia Rodríguez, José Haider Barreto y Sergio Luis Atencio) para la API de cotización de envíos de Mercado Envíos. Ese documento propone una arquitectura en cinco capas y anticipa que la cadena base es la que se implementa en el laboratorio.
-
-![Arquitectura propuesta en el diseño](docs/img/00-arquitectura-diseno.png)
-
-El alcance del laboratorio U2 es **CI funcionando y CD definido**. Por eso solo una parte del diseño se implementó; el resto corresponde a fases posteriores.
-
-### 9.1 Implementado tal como se diseñó
-
-| Fase | Herramienta | Estado |
-|---|---|---|
-| Código y versionado | GitHub | Implementado |
-| CI | GitHub Actions (ejecución en cada push y PR) | Implementado |
-| Pruebas | Pruebas unitarias (Jest) | Implementado |
-| Análisis estático | SonarQube Cloud con quality gate | Implementado |
-| Empaquetado | Docker | Implementado |
-| CD | Jenkins con `Jenkinsfile` versionado en el repositorio | Implementado (definición y ejecución local) |
-
-### 9.2 Cambios respecto al diseño
-
-| Aspecto | Diseño | Laboratorio | Motivo |
-|---|---|---|---|
-| Registro de imágenes | Artifact Registry (GCP) | DockerHub | La guía del laboratorio pide publicar en DockerHub «o similar» y un CD agnóstico. Además evita depender de un proyecto de nube con facturación. DockerHub ya figuraba como alternativa evaluada en el diseño |
-| Escaneo con Trivy | Sobre la imagen, dentro de Jenkins, antes de publicar; bloquea ante vulnerabilidades críticas | Sobre el repositorio (dependencias y configuración), dentro de GitHub Actions; modo informativo (`exit-code: '0'`) | Da retroalimentación en cada push, siguiendo el flujo visto en clase. El escaneo de la imagen y el bloqueo quedan como mejora |
-| Etiqueta de la imagen | SHA del commit | Número de build de Jenkins y `latest` | Simplicidad en Jenkins local. Usar `GIT_COMMIT` mejoraría la trazabilidad |
-| Disparo del CD | El merge a `main` dispara Jenkins | Ejecución manual (*Build Now*) | Jenkins corre local, sin URL pública para recibir webhooks de GitHub |
-| Alojamiento de Jenkins | VM en GCP definida con Terraform | Contenedor Docker en máquina local | El laboratorio no usa infraestructura en la nube |
-| Lint | Etapa de lint en el CI | No implementado | Fuera del alcance mínimo; las pruebas y Sonar cubren la calidad básica |
-| Quality gate | Bloquea el merge del PR | Sonar se ejecuta en push y PR, sin ramas protegidas | Falta activar la protección de rama en GitHub |
-
-### 9.3 Fuera del alcance del laboratorio U2
-
-Previstos en el diseño y pendientes para fases posteriores: despliegue en Cloud Run (staging y producción), aprobación manual y liberación gradual, pruebas de carga con SLO, Terraform, Secret Manager e IAM, Dependabot, Cloud Monitoring con Prometheus y Grafana, alertas en Slack y GitHub Projects.
-
-Durante la implementación hubo además un ajuste técnico: el tag `trivy-action@0.28.0` ya no existía y se actualizó a `0.35.0` (ejecuciones #1 y #2).
-
-## 10. Reflexión sobre eficiencia operativa
+## 9. Reflexión sobre eficiencia operativa
 
 **Qué automatiza el pipeline.** Cada `push` dispara de forma automática la instalación, las pruebas, el análisis estático y el escaneo de vulnerabilidades, sin intervención manual. El historial de ejecuciones lo demuestra: el error de sintaxis de la ejecución #5 se detectó en 18 segundos, antes de que el cambio pudiera llegar a una imagen o a un despliegue. Del mismo modo, el fallo de la ejecución #1 mostró que las dependencias del propio pipeline (versiones de acciones) también son una fuente de riesgo y deben fijarse y verificarse.
 
